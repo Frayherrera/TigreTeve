@@ -162,6 +162,13 @@ class NoticiaController extends Controller
 
     public function show(Request $request, RegistroVistas $vistas, $slug)
     {
+        // La plantilla de WhatsApp quedó con "{{1}}" literal en la URL base del botón y Meta
+        // arma ".../noticias/{{1}}slug". Se quita el prefijo y se redirige al link correcto.
+        $limpio = preg_replace('/^(?:\{\{\s*\d+\s*\}\})+/', '', (string) $slug);
+        if ($limpio !== $slug && $limpio !== '') {
+            return redirect()->route('noticias.show2', $limpio, 301);
+        }
+
         $categorias = Categoria::all();
         // Solo noticias visibles al público: borradores y programadas futuras dan 404.
         $noticia = Noticia::publicadas()
