@@ -50,6 +50,15 @@ class WhatsAppNoticiasTest extends TestCase
         $this->assertSame(asset('img/logo.png'), $r->json('0.image')); // sin portada usa el logo
     }
 
+    public function test_el_link_con_el_prefijo_literal_de_la_plantilla_redirige_a_la_noticia(): void
+    {
+        $this->noticia(['titulo' => 'Congreso', 'slug' => 'congreso-entrega-27-billones']);
+
+        $this->get('/noticias/%7B%7B1%7D%7Dcongreso-entrega-27-billones')
+            ->assertRedirect(route('noticias.show2', 'congreso-entrega-27-billones'))
+            ->assertStatus(301);
+    }
+
     public function test_el_selector_busca_por_titulo(): void
     {
         $this->noticia(['titulo' => 'Alcalde inaugura puente', 'slug' => 'puente']);
