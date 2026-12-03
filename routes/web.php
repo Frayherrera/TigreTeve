@@ -44,7 +44,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 Route::resource('noticias', NoticiaController::class)->except(['index']);
-Route::resource('usuarios', UserController::class)->except(['show'])->middleware('role:Administrator');
+Route::resource('usuarios', UserController::class)
+    ->except(['show'])
+    ->parameters(['usuarios' => 'user']) // el controlador recibe User $user
+    ->middleware('role:Administrator');
 Route::middleware('role:Administrator|Editor|Reportero')->group(function () {
     Route::get('categorias', [CategoriaController::class, 'index'])->name('categorias.index');
 });
