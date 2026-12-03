@@ -27,7 +27,7 @@ class NoticiaExternaController extends Controller
 
         // Marca las que ya se importaron (se guarda el enlace de Google en `enlace_google`).
         $importadas = Noticia::whereIn('enlace_google', array_column($resultado['items'], 'enlace'))
-            ->pluck('id', 'enlace_google');
+            ->get(['id', 'user_id', 'enlace_google'])->keyBy('enlace_google');
 
         return view('externas.index', [
             'items' => $resultado['items'],
@@ -52,6 +52,11 @@ class NoticiaExternaController extends Controller
 
         $existente = Noticia::where('enlace_google', $data['enlace'])->first();
         if ($existente) {
+            // Un Reportero no puede abrir la importada por otra persona.
+            if ($request->user()->cannot('update', $existente)) {
+                return back()->with('ok', 'Esta noticia ya la importó otra persona.');
+            }
+
             return redirect()->route('noticias.edit', $existente)
                 ->with('ok', 'Esta noticia ya estaba importada.');
         }

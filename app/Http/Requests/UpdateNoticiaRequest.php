@@ -14,7 +14,7 @@ class UpdateNoticiaRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()?->can('editar noticias') ?? false;
+        return $this->user()?->can('update', $this->route('noticia')) ?? false;
     }
 
     /**

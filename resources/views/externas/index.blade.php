@@ -120,7 +120,7 @@
                     @forelse ($items as $item)
                         @php
                             $fecha = $item['publicado']?->copy()->timezone($zona)->locale('es');
-                            $idImportada = $importadas[$item['enlace']] ?? null;
+                            $importada = $importadas[$item['enlace']] ?? null;
                         @endphp
                         <li class="flex gap-4 px-4 sm:px-6 py-4 hover:bg-slate-50 transition-colors">
                             <div class="ext-hora hidden sm:block w-14 shrink-0 pt-0.5 text-xs text-slate-400">
@@ -148,12 +148,18 @@
                             </div>
 
                             <div class="shrink-0 self-center">
-                                @if ($idImportada)
-                                    <a href="{{ route('noticias.edit', $idImportada) }}"
+                                @if ($importada && auth()->user()->can('update', $importada))
+                                    <a href="{{ route('noticias.edit', $importada) }}"
                                         class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100">
                                         <i class="fas fa-check"></i>
                                         <span class="hidden sm:inline">Importada</span>
                                     </a>
+                                @elseif ($importada)
+                                    <span class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-500"
+                                        title="La importó otra persona">
+                                        <i class="fas fa-check"></i>
+                                        <span class="hidden sm:inline">Importada</span>
+                                    </span>
                                 @else
                                     <form method="POST" action="{{ route('externas.importar') }}" data-ext-importar>
                                         @csrf

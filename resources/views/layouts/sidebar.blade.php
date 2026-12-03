@@ -93,12 +93,12 @@
             <span>Noticias externas</span>
         </a>
         @endrole
+        @role('Administrator')
         <a href="{{ route('whatsapp.masivovista') }}"
             class="menu-item {{ request()->routeIs('whatsapp.*') ? 'active' : '' }}">
             <i class="fa-brands fa-whatsapp"></i>
             <span>Mensajes masivo</span>
         </a>
-        @role('Administrator')
         <a href="{{ route('numeros.index') }}"
             class="menu-item {{ request()->routeIs('numeros.*') ? 'active' : '' }}">
             <i class="fa-solid fa-address-book"></i>

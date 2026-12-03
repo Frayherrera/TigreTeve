@@ -37,13 +37,15 @@ Route::get('/panel/estadisticas', [EstadisticaController::class, 'index'])->name
 Route::view('/offline', 'offline');
 Route::get('/noticia/{id}', [NoticiaController::class, 'show'])->name('news.show');
 
-Route::get('/noticias', [NoticiaController::class, 'index'])->name('noticias.index')->middleware('role:Administrator');
+Route::get('/noticias', [NoticiaController::class, 'index'])->name('noticias.index')->middleware('role:Administrator|Editor|Reportero');
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
-Route::resource('noticias', NoticiaController::class)->except(['index']);
+// Crear/editar/eliminar exigen sesión; los permisos finos van en NoticiaPolicy y los FormRequest.
+Route::resource('noticias', NoticiaController::class)->except(['index', 'show'])->middleware('auth');
+Route::get('/noticias/{noticia}', [NoticiaController::class, 'show'])->name('noticias.show');
 Route::resource('usuarios', UserController::class)
     ->except(['show'])
     ->parameters(['usuarios' => 'user']) // el controlador recibe User $user

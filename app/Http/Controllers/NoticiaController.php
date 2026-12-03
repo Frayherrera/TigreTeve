@@ -100,7 +100,14 @@ class NoticiaController extends Controller
         $filtro = array_key_exists($request->get('estado'), $filtros) ? $request->get('estado') : null;
         $buscar = trim((string) $request->get('q', ''));
 
-        $query = Noticia::with(['user', 'categoria'])->withCount('comentarios');
+        // Quien no puede editar noticias ajenas (Reportero) solo ve las suyas.
+        $usuario = $request->user();
+        $soloPropias = fn ($q) => $q->when(
+            ! $usuario->can('editar noticias'),
+            fn ($q) => $q->where('user_id', $usuario->id)
+        );
+
+        $query = Noticia::with(['user', 'categoria'])->withCount('comentarios')->tap($soloPropias);
 
         if ($filtro) {
             $query->where('estado', $filtros[$filtro]);
@@ -113,6 +120,7 @@ class NoticiaController extends Controller
 
         // Conteos para las pestañas (respetan la búsqueda).
         $conteos = Noticia::query()
+            ->tap($soloPropias)
             ->when($buscar !== '', fn ($q) => $q->where('titulo', 'LIKE', "%{$buscar}%"))
             ->selectRaw('estado, COUNT(*) as total')
             ->groupBy('estado')
@@ -227,6 +235,7 @@ class NoticiaController extends Controller
     }
     public function edit(Noticia $noticia)
     {
+        $this->authorize('update', $noticia);
 
         $categorias = Categoria::all();
         $tags = Tag::all();

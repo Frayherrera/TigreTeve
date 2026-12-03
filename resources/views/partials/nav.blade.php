@@ -53,7 +53,7 @@
         {{-- Botones de autenticación --}}
         <div class="auth-buttons">
             @auth
-                @role('Administrator')
+                @role('Administrator|Editor|Reportero')
                     <a class="a2" href="{{ url('/noticias') }}">Dashboard</a>
                 @endrole
                 <form method="POST" action="{{ route('logout') }}" style="display: inline;">
